@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Testes - BancoHttpServer</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: #1e2235;
+      color: #f1f5f9;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+    .topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #2a2f4a;
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid #3f476e;
+      flex-shrink: 0;
+    }
+    .topo h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+    .topo-controles {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+    .topo input {
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #525d8a;
+      background: #181b2c;
+      color: #fff;
+      width: 210px;
+      font-size: 0.82rem;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 1fr;
+      gap: 8px;
+      min-height: 0;
+    }
+    .card {
+      background: #2a2f4a;
+      border: 1px solid #3f476e;
+      border-radius: 7px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      min-height: 0;
+    }
+    .card-transferir {
+      grid-column: span 2;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+    .badge {
+      font-size: 0.66rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+      color: #0f172a;
+      flex-shrink: 0;
+    }
+    .get { background: #38bdf8; }
+    .post { background: #4ade80; }
+    .del { background: #f87171; }
+    label {
+      display: block;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      margin-bottom: 2px;
+    }
+    input, select {
+      width: 100%;
+      padding: 4px 7px;
+      border-radius: 4px;
+      border: 1px solid #525d8a;
+      background: #181b2c;
+      color: #fff;
+      font-size: 0.82rem;
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+    }
+    .row > div { flex: 1; }
+    button {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: #6366f1;
+      color: #fff;
+      transition: opacity 0.15s;
+      width: 100%;
+    }
+    button:hover { opacity: 0.88; }
+    button.btn-del { background: #dc2626; }
+    button.btn-post { background: #16a34a; }
+    .resposta-box {
+      background: #0f172a;
+      border: 1px solid #3f476e;
+      border-radius: 7px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .resposta-header {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+    pre {
+      margin: 0;
+      flex: 1;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #a5f3fc;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topo">
+    <h1>Testador REST — BancoHttpServer</h1>
+    <div class="topo-controles">
+      <label for="baseUrl" style="margin:0;"><strong>URL Base:</strong></label>
+      <input type="text" id="baseUrl" value="http://localhost:8080" />
+      <span style="color: #94a3b8;">Não esqueça de ativar o servidor rodando o projeto</span>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="grid">
+      <!-- 1. LISTAR TODAS -->
+      <div class="card">
+        <h2><span class="badge get">GET</span> Listar Todas</h2>
+        <p>Consulta <code>/contas</code> e retorna todas as contas cadastradas.</p>
+        <button onclick="requisicao('GET', '/contas')">Listar Contas</button>
+      </div>
+
+      <!-- 2. BUSCAR POR NÚMERO -->
+      <div class="card">
+        <h2><span class="badge get">GET</span> Buscar por Número</h2>
+        <div>
+          <label>Número da Conta</label>
+          <input type="number" id="getNumero" value="1" />
+        </div>
+        <button onclick="buscarConta()">Buscar Conta</button>
+      </div>
+
+      <!-- 3. DELETAR -->
+      <div class="card">
+        <h2><span class="badge del">DELETE</span> Deletar Conta</h2>
+        <div>
+          <label>Número da Conta</label>
+          <input type="number" id="delNumero" value="99" />
+        </div>
+        <button class="btn-del" onclick="deletarConta()">Deletar Conta</button>
+      </div>
+
+      <!-- 4. CRIAR CONTA -->
+      <div class="card">
+        <h2><span class="badge post">POST</span> Cadastrar Conta</h2>
+        <div class="row">
+          <div>
+            <label>Número</label>
+            <input type="number" id="postNumero" value="99" />
+          </div>
+          <div>
+            <label>Saldo (R$)</label>
+            <input type="number" step="0.01" id="postSaldo" value="2500.00" />
+          </div>
+        </div>
+        <div>
+          <label>Titular</label>
+          <input type="text" id="postTitular" value="Ana Silva" />
+        </div>
+        <button class="btn-post" onclick="criarConta()">Cadastrar Conta</button>
+      </div>
+
+      <!-- 5. DEPOSITAR -->
+      <div class="card">
+        <h2><span class="badge post">POST</span> Depositar</h2>
+        <div class="row">
+          <div>
+            <label>Nº Conta</label>
+            <input type="number" id="depNumero" value="99" />
+          </div>
+          <div>
+            <label>Valor (R$)</label>
+            <input type="number" step="0.01" id="depValor" value="500.00" />
+          </div>
+        </div>
+        <button class="btn-post" onclick="operacaoConta('depositar', 'depNumero', 'depValor')">Depositar</button>
+      </div>
+
+      <!-- 6. SACAR -->
+      <div class="card">
+        <h2><span class="badge post">POST</span> Sacar</h2>
+        <div class="row">
+          <div>
+            <label>Nº Conta</label>
+            <input type="number" id="saqNumero" value="99" />
+          </div>
+          <div>
+            <label>Valor (R$)</label>
+            <input type="number" step="0.01" id="saqValor" value="200.00" />
+          </div>
+        </div>
+        <button class="btn-post" onclick="operacaoConta('sacar', 'saqNumero', 'saqValor')">Sacar</button>
+      </div>
+
+      <!-- 7. TRANSFERIR (ocupa 2 colunas na linha inferior para alinhar perfeitamente) -->
+      <div class="card card-transferir">
+        <h2><span class="badge post">POST</span> Transferir Entre Contas</h2>
+        <div class="row">
+          <div>
+            <label>Conta Origem</label>
+            <input type="number" id="transOrigem" value="99" />
+          </div>
+          <div>
+            <label>Conta Destino</label>
+            <input type="number" id="transDestino" value="1" />
+          </div>
+          <div>
+            <label>Valor (R$)</label>
+            <input type="number" step="0.01" id="transValor" value="300.00" />
+          </div>
+          <div>
+            <label>Tarifa</label>
+            <select id="transTarifa">
+              <option value="FIXA">FIXA</option>
+              <option value="PERCENTUAL">PERCENTUAL</option>
+              <option value="ISENTA">ISENTA</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-post" onclick="transferir()">Realizar Transferência</button>
+      </div>
+    </div>
+
+    <!-- PAINEL DE RESPOSTA FIXO NA LATERAL DIREITA -->
+    <div class="resposta-box">
+      <div class="resposta-header">
+        <strong id="reqInfo">Aguardando requisição...</strong>
+        <span id="statusInfo" style="color: #94a3b8;">Clique em qualquer botão ao lado</span>
+      </div>
+      <pre id="saidaJson">{}</pre>
+    </div>
+  </div>
+
+  <script>
+    async function requisicao(metodo, rota, corpo = null) {
+      const base = document.getElementById("baseUrl").value.replace(/\/+$/, "");
+      const url = base + rota;
+      const reqInfo = document.getElementById("reqInfo");
+      const statusInfo = document.getElementById("statusInfo");
+      const saidaJson = document.getElementById("saidaJson");
+
+      reqInfo.textContent = `${metodo} ${url}`;
+      statusInfo.textContent = "Enviando...";
+      statusInfo.style.color = "#facc15";
+
+      const opcoes = { method: metodo };
+      if (corpo !== null) {
+        opcoes.headers = { "Content-Type": "application/json" };
+        opcoes.body = JSON.stringify(corpo);
+      }
+
+      try {
+        const resp = await fetch(url, opcoes);
+        const texto = await resp.text();
+        statusInfo.textContent = `Status HTTP: ${resp.status} ${resp.statusText}`;
+        statusInfo.style.color = resp.ok ? "#4ade80" : "#f87171";
+
+        try {
+          saidaJson.textContent = JSON.stringify(JSON.parse(texto), null, 2);
+        } catch {
+          saidaJson.textContent = texto || "(Sem conteúdo)";
+        }
+      } catch (erro) {
+        statusInfo.textContent = "Falha de Conexão";
+        statusInfo.style.color = "#f87171";
+        saidaJson.textContent =
+          "Não foi possível conectar ao servidor Java.\n" +
+          "Verifique se a aplicação está rodando na porta 8080.\n\nDetalhe: " + erro.message;
+      }
+    }
+
+    function buscarConta() {
+      const num = document.getElementById("getNumero").value;
+      requisicao("GET", `/contas/${num}`);
+    }
+
+    function criarConta() {
+      requisicao("POST", "/contas", {
+        numero: Number(document.getElementById("postNumero").value),
+        titular: document.getElementById("postTitular").value,
+        saldo: Number(document.getElementById("postSaldo").value)
+      });
+    }
+
+    function operacaoConta(acao, idNumero, idValor) {
+      const num = document.getElementById(idNumero).value;
+      const valor = Number(document.getElementById(idValor).value);
+      requisicao("POST", `/contas/${num}/${acao}`, { valor });
+    }
+
+    function transferir() {
+      requisicao("POST", "/contas/transferir", {
+        origem: Number(document.getElementById("transOrigem").value),
+        destino: Number(document.getElementById("transDestino").value),
+        valor: Number(document.getElementById("transValor").value),
+        tarifa: document.getElementById("transTarifa").value
+      });
+    }
+
+    function deletarConta() {
+      const num = document.getElementById("delNumero").value;
+      requisicao("DELETE", `/contas/${num}`);
+    }
+  </script>
+</body>
+</html>
